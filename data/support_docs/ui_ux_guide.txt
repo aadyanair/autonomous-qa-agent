@@ -1,0 +1,25 @@
+UI/UX Guidelines for E-Shop Checkout
+
+Color Scheme:
+- Primary button color: #28a745 (Green)
+- Error messages: #dc3545 (Red)
+- Warning messages: #ffc107 (Yellow)
+- Success messages: #28a745 (Green)
+
+Form Validation:
+- Error messages should appear below the respective field
+- Error text color: red (#dc3545)
+- Required fields should be marked with asterisk (*)
+- Real-time validation for email format
+
+Interactive Elements:
+- Buttons should have hover effects
+- Form submission should show loading state
+- Success messages should be displayed prominently
+- Error states should be clearly visible
+
+Accessibility:
+- All form fields must have proper labels
+- Sufficient color contrast (4.5:1 minimum)
+- Keyboard navigation support
+- Screen reader compatible
