@@ -10,7 +10,8 @@
         "200": {
           "success": true,
           "discount_amount": "number",
-          "new_total": "number"
+          "new_total": "number",
+          "message": "Discount applied successfully"
         },
         "400": {
           "success": false,
@@ -25,23 +26,45 @@
         "customer_info": {
           "name": "string",
           "email": "string",
-          "address": "string"
+          "address": "string",
+          "shipping_method": "string"
         },
         "order_details": {
           "items": "array",
-          "shipping_method": "string",
-          "payment_method": "string"
-        }
+          "subtotal": "number",
+          "discount": "number",
+          "shipping": "number",
+          "tax": "number",
+          "total": "number"
+        },
+        "payment_method": "string"
       },
       "responses": {
         "200": {
           "success": true,
           "order_id": "string",
-          "message": "Payment Successful!"
+          "message": "Payment Successful!",
+          "redirect_url": "string"
         },
         "400": {
           "success": false,
-          "error": "Validation failed"
+          "error": "Validation failed",
+          "details": "array"
+        }
+      }
+    },
+    "calculate_shipping": {
+      "method": "POST",
+      "url": "/api/calculate-shipping",
+      "parameters": {
+        "method": "string",
+        "address": "string"
+      },
+      "responses": {
+        "200": {
+          "success": true,
+          "shipping_cost": "number",
+          "delivery_days": "number"
         }
       }
     }

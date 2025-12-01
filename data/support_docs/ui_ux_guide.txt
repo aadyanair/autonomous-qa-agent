@@ -5,21 +5,31 @@ Color Scheme:
 - Error messages: #dc3545 (Red)
 - Warning messages: #ffc107 (Yellow)
 - Success messages: #28a745 (Green)
+- Background color: #ffffff (White)
+- Text color: #333333 (Dark Gray)
 
 Form Validation:
 - Error messages should appear below the respective field
 - Error text color: red (#dc3545)
 - Required fields should be marked with asterisk (*)
 - Real-time validation for email format
+- Validation occurs on form submission
 
 Interactive Elements:
-- Buttons should have hover effects
+- Buttons should have hover effects (darken on hover)
 - Form submission should show loading state
-- Success messages should be displayed prominently
-- Error states should be clearly visible
+- Success messages should be displayed prominently for 5 seconds
+- Error states should be clearly visible with red borders
 
 Accessibility:
 - All form fields must have proper labels
 - Sufficient color contrast (4.5:1 minimum)
 - Keyboard navigation support
 - Screen reader compatible
+- Focus states visible for all interactive elements
+
+Layout:
+- Form fields should be properly aligned
+- Sufficient spacing between form elements
+- Clear section headings
+- Responsive design for mobile devices

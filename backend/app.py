@@ -200,7 +200,8 @@ class TestGenerator:
             }
         ]
 
-# Script Generator
+
+# Script Generator (Fixed Version)
 class ScriptGenerator:
     def generate_script(self, test_case, html_content, knowledge_base):
         """Generate Selenium script for a test case"""
@@ -222,9 +223,10 @@ def test_{test_id}():
     try:
         # Start test: {test_case["Test_ID"]}
         driver.get("file:///C:/Users/Aadya%20Nair/OneDrive/Documents/Projects/autonomous-qa-agent/data/checkout.html")
+        time.sleep(2)
         
         # Test steps
-{self._generate_steps(test_case)}
+{self._generate_test_steps(test_case)}
         
         print("✓ Test {test_case["Test_ID"]} passed: {test_case["Expected_Result"]}")
         
@@ -234,64 +236,79 @@ def test_{test_id}():
     finally:
         driver.quit()
 
-def _generate_steps(self, test_case):
+def _generate_test_steps(self, test_case):
     steps_code = []
     for step in test_case["Steps"]:
         if "add" in step.lower() and "cart" in step.lower():
-            steps_code.append('        # Add items to cart')
-            steps_code.append('        add_buttons = driver.find_elements(By.CLASS_NAME, "add-to-cart")')
-            steps_code.append('        if add_buttons:')
-            steps_code.append('            add_buttons[0].click()')
-            steps_code.append('        time.sleep(1)')
-        
+            steps_code.extend([
+                '        # Add items to cart',
+                '        add_buttons = driver.find_elements(By.CLASS_NAME, "add-to-cart")',
+                '        if add_buttons:',
+                '            add_buttons[0].click()',
+                '        time.sleep(1)'
+            ])
         elif "enter" in step.lower() and "discount" in step.lower():
             if "SAVE15" in step:
-                steps_code.append('        # Apply discount code SAVE15')
-                steps_code.append('        discount_field = driver.find_element(By.ID, "discount-code")')
-                steps_code.append('        discount_field.clear()')
-                steps_code.append('        discount_field.send_keys("SAVE15")')
+                steps_code.extend([
+                    '        # Apply discount code SAVE15',
+                    '        discount_field = driver.find_element(By.ID, "discount-code")',
+                    '        discount_field.clear()',
+                    '        discount_field.send_keys("SAVE15")'
+                ])
             elif "INVALID" in step:
-                steps_code.append('        # Apply invalid discount code')
-                steps_code.append('        discount_field = driver.find_element(By.ID, "discount-code")')
-                steps_code.append('        discount_field.clear()')
-                steps_code.append('        discount_field.send_keys("INVALID")')
-        
+                steps_code.extend([
+                    '        # Apply invalid discount code',
+                    '        discount_field = driver.find_element(By.ID, "discount-code")',
+                    '        discount_field.clear()',
+                    '        discount_field.send_keys("INVALID")'
+                ])
         elif "click" in step.lower() and "apply" in step.lower():
-            steps_code.append('        # Click apply discount button')
-            steps_code.append('        apply_btn = driver.find_element(By.ID, "apply-discount")')
-            steps_code.append('        apply_btn.click()')
-            steps_code.append('        time.sleep(2)')
-        
+            steps_code.extend([
+                '        # Click apply discount button',
+                '        apply_btn = driver.find_element(By.ID, "apply-discount")',
+                '        apply_btn.click()',
+                '        time.sleep(2)'
+            ])
         elif "select" in step.lower() and "express" in step.lower():
-            steps_code.append('        # Select Express shipping')
-            steps_code.append('        express_shipping = driver.find_element(By.ID, "express-shipping")')
-            steps_code.append('        express_shipping.click()')
-        
+            steps_code.extend([
+                '        # Select Express shipping',
+                '        express_shipping = driver.find_element(By.ID, "express-shipping")',
+                '        express_shipping.click()',
+                '        time.sleep(1)'
+            ])
         elif "select" in step.lower() and "standard" in step.lower():
-            steps_code.append('        # Select Standard shipping')
-            steps_code.append('        standard_shipping = driver.find_element(By.ID, "standard-shipping")')
-            steps_code.append('        standard_shipping.click()')
-        
+            steps_code.extend([
+                '        # Select Standard shipping',
+                '        standard_shipping = driver.find_element(By.ID, "standard-shipping")',
+                '        standard_shipping.click()',
+                '        time.sleep(1)'
+            ])
         elif "fill" in step.lower() and "form" in step.lower():
             if "invalid" in step.lower():
-                steps_code.append('        # Fill form with invalid email')
-                steps_code.append('        email_field = driver.find_element(By.ID, "email")')
-                steps_code.append('        email_field.send_keys("invalid-email")')
+                steps_code.extend([
+                    '        # Fill form with invalid email',
+                    '        email_field = driver.find_element(By.ID, "email")',
+                    '        email_field.send_keys("invalid-email")'
+                ])
             else:
-                steps_code.append('        # Fill form with valid data')
-                steps_code.append('        driver.find_element(By.ID, "name").send_keys("Test User")')
-                steps_code.append('        driver.find_element(By.ID, "email").send_keys("test@example.com")')
-                steps_code.append('        driver.find_element(By.ID, "address").send_keys("123 Test Street")')
-        
+                steps_code.extend([
+                    '        # Fill form with valid data',
+                    '        driver.find_element(By.ID, "name").send_keys("Test User")',
+                    '        driver.find_element(By.ID, "email").send_keys("test@example.com")',
+                    '        driver.find_element(By.ID, "address").send_keys("123 Test Street")'
+                ])
         elif "click" in step.lower() and "pay" in step.lower():
-            steps_code.append('        # Click Pay Now button')
-            steps_code.append('        pay_btn = driver.find_element(By.ID, "pay-now")')
-            steps_code.append('        pay_btn.click()')
-            steps_code.append('        time.sleep(2)')
-        
+            steps_code.extend([
+                '        # Click Pay Now button',
+                '        pay_btn = driver.find_element(By.ID, "pay-now")',
+                '        pay_btn.click()',
+                '        time.sleep(2)'
+            ])
         else:
-            steps_code.append(f'        # {step}')
-            steps_code.append('        time.sleep(1)')
+            steps_code.extend([
+                f'        # {step}',
+                '        time.sleep(1)'
+            ])
     
     return '\\n'.join(steps_code)
 

@@ -11,8 +11,14 @@
         .success { color: #28a745; font-size: 16px; font-weight: bold; display: none; }
         button { background-color: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
         button:hover { background-color: #218838; }
-        input, select { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button:disabled { background-color: #6c757d; cursor: not-allowed; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        input:invalid, textarea:invalid { border-color: #dc3545; }
+        input:valid, textarea:valid { border-color: #28a745; }
         .required::after { content: " *"; color: #dc3545; }
+        .cart-item { display: flex; justify-content: space-between; margin: 10px 0; }
+        .quantity-input { width: 60px; }
+        .summary-item { display: flex; justify-content: space-between; margin: 5px 0; }
     </style>
 </head>
 <body>
@@ -24,25 +30,25 @@
             <h2>Cart Summary</h2>
             <div id="cart-items">
                 <div class="cart-item">
-                    <span>Product 1</span>
+                    <span>Wireless Headphones</span>
                     <input type="number" id="quantity-1" value="1" min="1" max="10" class="quantity-input">
-                    <span>$29.99</span>
+                    <span>$99.99</span>
                 </div>
                 <div class="cart-item">
-                    <span>Product 2</span>
+                    <span>Phone Case</span>
                     <input type="number" id="quantity-2" value="1" min="1" max="10" class="quantity-input">
-                    <span>$39.99</span>
+                    <span>$19.99</span>
                 </div>
             </div>
-            <div id="cart-total">
-                <strong>Subtotal: $<span id="subtotal">69.98</span></strong>
+            <div class="summary-item">
+                <strong>Subtotal: $<span id="subtotal">119.98</span></strong>
             </div>
         </div>
 
         <!-- Discount Code Section -->
         <div class="section">
             <h2>Discount Code</h2>
-            <input type="text" id="discount-code" placeholder="Enter discount code">
+            <input type="text" id="discount-code" placeholder="Enter discount code (SAVE10, SAVE15, SAVE20)">
             <button id="apply-discount">Apply Discount</button>
             <div id="discount-message" class="error"></div>
             <div id="discount-success" class="success"></div>
@@ -53,16 +59,16 @@
             <h2>User Details</h2>
             <form id="user-form">
                 <label for="name" class="required">Full Name</label>
-                <input type="text" id="name" name="name" required>
-                <div id="name-error" class="error"></div>
+                <input type="text" id="name" name="name" required minlength="2">
+                <div id="name-error" class="error">Please enter your full name</div>
 
-                <label for="email" class="required">Email</label>
+                <label for="email" class="required">Email Address</label>
                 <input type="email" id="email" name="email" required>
-                <div id="email-error" class="error"></div>
+                <div id="email-error" class="error">Please enter a valid email address</div>
 
-                <label for="address" class="required">Address</label>
-                <textarea id="address" name="address" required></textarea>
-                <div id="address-error" class="error"></div>
+                <label for="address" class="required">Shipping Address</label>
+                <textarea id="address" name="address" required minlength="10"></textarea>
+                <div id="address-error" class="error">Please enter a complete shipping address</div>
             </form>
         </div>
 
@@ -71,11 +77,11 @@
             <h2>Shipping Method</h2>
             <div>
                 <input type="radio" id="standard-shipping" name="shipping" value="standard" checked>
-                <label for="standard-shipping">Standard Shipping (Free)</label>
+                <label for="standard-shipping">Standard Shipping (Free) - 5-7 business days</label>
             </div>
             <div>
                 <input type="radio" id="express-shipping" name="shipping" value="express">
-                <label for="express-shipping">Express Shipping ($10.00)</label>
+                <label for="express-shipping">Express Shipping ($10.00) - 2-3 business days</label>
             </div>
         </div>
 
@@ -96,12 +102,12 @@
         <div class="section">
             <h2>Order Summary</h2>
             <div id="order-breakdown">
-                <div>Subtotal: $<span id="summary-subtotal">69.98</span></div>
-                <div>Discount: -$<span id="summary-discount">0.00</span></div>
-                <div>Shipping: $<span id="summary-shipping">0.00</span></div>
-                <div>Tax: $<span id="summary-tax">5.95</span></div>
+                <div class="summary-item">Subtotal: $<span id="summary-subtotal">119.98</span></div>
+                <div class="summary-item">Discount: -$<span id="summary-discount">0.00</span></div>
+                <div class="summary-item">Shipping: $<span id="summary-shipping">0.00</span></div>
+                <div class="summary-item">Tax (8.5%): $<span id="summary-tax">10.20</span></div>
                 <hr>
-                <div><strong>Total: $<span id="summary-total">75.93</span></strong></div>
+                <div class="summary-item"><strong>Total: $<span id="summary-total">130.18</span></strong></div>
             </div>
         </div>
 
@@ -109,32 +115,55 @@
         <button id="pay-now" style="width: 100%; padding: 15px; font-size: 18px;">Pay Now</button>
         
         <!-- Success Message -->
-        <div id="payment-success" class="success" style="text-align: center; margin-top: 20px;">
-            Payment Successful! Thank you for your order.
+        <div id="payment-success" class="success" style="text-align: center; margin-top: 20px; display: none;">
+            ✅ Payment Successful! Thank you for your order.
         </div>
     </div>
 
     <script>
-        // Simple JavaScript for demo functionality
+        // Price calculations
+        function calculateTotals() {
+            const subtotal = 119.98; // Fixed for demo
+            const discount = parseFloat(document.getElementById('summary-discount').textContent) || 0;
+            const shipping = document.getElementById('express-shipping').checked ? 10.00 : 0.00;
+            const tax = (subtotal - discount) * 0.085;
+            const total = subtotal - discount + shipping + tax;
+            
+            document.getElementById('summary-shipping').textContent = shipping.toFixed(2);
+            document.getElementById('summary-tax').textContent = tax.toFixed(2);
+            document.getElementById('summary-total').textContent = total.toFixed(2);
+        }
+
+        // Event listeners
         document.getElementById('pay-now').addEventListener('click', function() {
             if (validateForm()) {
                 document.getElementById('payment-success').style.display = 'block';
+                this.disabled = true;
             }
         });
 
         document.getElementById('apply-discount').addEventListener('click', function() {
             const code = document.getElementById('discount-code').value.toUpperCase();
-            const validCodes = ['SAVE10', 'SAVE15', 'SAVE20'];
+            const validCodes = {'SAVE10': 0.10, 'SAVE15': 0.15, 'SAVE20': 0.20};
+            const subtotal = 119.98;
             
-            if (validCodes.includes(code)) {
-                document.getElementById('discount-success').textContent = `Discount ${code} applied successfully!`;
+            if (validCodes[code]) {
+                const discount = subtotal * validCodes[code];
+                document.getElementById('summary-discount').textContent = discount.toFixed(2);
+                document.getElementById('discount-success').textContent = `Discount ${code} applied! Saved $${discount.toFixed(2)}`;
                 document.getElementById('discount-success').style.display = 'block';
                 document.getElementById('discount-message').style.display = 'none';
+                calculateTotals();
             } else {
-                document.getElementById('discount-message').textContent = 'Invalid discount code';
+                document.getElementById('discount-message').textContent = 'Invalid discount code. Try SAVE10, SAVE15, or SAVE20.';
                 document.getElementById('discount-message').style.display = 'block';
                 document.getElementById('discount-success').style.display = 'none';
             }
+        });
+
+        // Shipping method change
+        document.querySelectorAll('input[name="shipping"]').forEach(radio => {
+            radio.addEventListener('change', calculateTotals);
         });
 
         function validateForm() {
@@ -142,17 +171,35 @@
             const email = document.getElementById('email').value;
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+            // Email validation
             if (!emailRegex.test(email)) {
-                document.getElementById('email-error').textContent = 'Invalid email format';
                 document.getElementById('email-error').style.display = 'block';
                 isValid = false;
             } else {
                 document.getElementById('email-error').style.display = 'none';
             }
 
-            // Add more validation as needed
+            // Name validation
+            if (document.getElementById('name').value.length < 2) {
+                document.getElementById('name-error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('name-error').style.display = 'none';
+            }
+
+            // Address validation
+            if (document.getElementById('address').value.length < 10) {
+                document.getElementById('address-error').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('address-error').style.display = 'none';
+            }
+
             return isValid;
         }
+
+        // Initialize totals
+        calculateTotals();
     </script>
 </body>
 </html>
